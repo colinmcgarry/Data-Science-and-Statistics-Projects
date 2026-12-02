@@ -1,0 +1,463 @@
+---
+title: "Honors Thesis"
+author: "Colin McGarry"
+date: "`r Sys.Date()`"
+output: pdf_document
+---
+
+```{r setup, include=FALSE}
+options("install.lock" = FALSE)
+#install.packages("ggrepel",dependencies = TRUE, INSTALL_opts = '--no-lock')
+library(tidyverse)
+library(lubridate)
+library(readr)
+library(readxl)
+library(dplyr)
+library(tidyr)
+library(mdsr)
+library(ggplot2)
+library(janitor)
+library(patchwork)
+library(ggrepel)
+```
+
+
+```{r reading in inflation}
+US_Inflation <- read_csv("USA Inflation.csv")
+Brazil_Inflation <- read_csv("Brazil Inflation.csv")
+Germany_Inflation <- read_csv("Germany Inflation.csv")
+South_Africa_Inflation <- read_csv("South Africa Inflation.csv")
+China_Inflation <- read_csv("China Inflation.csv")
+Russia_Inflation <- read_csv("Russia Inflation.csv")
+Japan_Inflation <- read_csv("Japan Inflation.csv")
+South_Korea_Inflation <- read_csv("South Korea Inflation.csv")
+```
+
+```{r fixing  and joining inflation data}
+US_Inflation <- US_Inflation %>% 
+    select(-c("USA CPI", "Month over Month"))
+US_Inflation <- US_Inflation %>% 
+    rename("US Inflation" = "Year over Year")
+Brazil_Inflation <- Brazil_Inflation %>% 
+    rename("Brazil Inflation" = "Year over Year")
+
+InflationGraphData <- inner_join(US_Inflation, Brazil_Inflation, by = "DATE")
+InflationGraphData <- InflationGraphData %>% 
+    inner_join(Germany_Inflation, by = "DATE") %>% 
+    inner_join(South_Africa_Inflation, by = "DATE") %>% 
+    inner_join(China_Inflation, by = "DATE") %>%
+    inner_join(Russia_Inflation, by = "DATE") %>%
+    inner_join(Japan_Inflation, by = "DATE") %>%
+    inner_join(South_Korea_Inflation, by = "DATE")
+
+InflationGraphData$DATE <- format(as.Date(InflationGraphData$DATE, format="%d/%m/%Y"),"%Y")
+InflationGraphData <- InflationGraphData %>% 
+    rename("Year" = "DATE")
+
+InflationGraphData <- InflationGraphData %>% 
+    rename("US_Inflation" = "US Inflation") %>%
+    rename("Brazil_Inflation" = "Brazil Inflation") %>% 
+    rename("Germany_Inflation" = "Germany Inflation") %>% 
+    rename("South_Africa_Inflation" = "South Africa Inflation") %>% 
+    rename("China_Inflation" = "China Inflation") %>% 
+    rename("Russia_Inflation" = "Russia Inflation") %>% 
+    rename("Japan_Inflation" = "Japan Inflation") %>% 
+    rename("South_Korea_Inflation" = "South Korea Inflation")
+
+InflationGraphData$Year <- as.numeric(InflationGraphData$Year)
+
+
+
+```
+
+
+
+
+```{r Inflation}
+InflationGraphData %>% 
+    filter(Year > 2000) %>% 
+    ggplot(aes(x = Year)) +
+    geom_line(aes(y = US_Inflation),color = "red") +
+    geom_point(aes(y = US_Inflation),color = "red")+
+    geom_line(aes(y = Brazil_Inflation), color = "hotpink")+
+    geom_point(aes(y = Brazil_Inflation), color = "hotpink") +
+    geom_line(aes(y = Germany_Inflation), color = "black")+
+    geom_point(aes(y = Germany_Inflation), color = "black")+
+    geom_line(aes(y = South_Africa_Inflation), color = "darkgreen")+
+    geom_point(aes(y = South_Africa_Inflation), color = "darkgreen")+
+    geom_line(aes(y = China_Inflation), color = "orange")+
+    geom_point(aes(y = China_Inflation), color = "orange")+
+    geom_line(aes(y = Russia_Inflation), color = "navy")+
+    geom_point(aes(y = Russia_Inflation), color = "navy")+
+    geom_line(aes(y = Japan_Inflation), color = "lightblue")+
+    geom_point(aes(y = Japan_Inflation), color = "lightblue")+
+    geom_line(aes(y = South_Korea_Inflation), color = "limegreen")+
+    geom_point(aes(y = South_Korea_Inflation), color = "limegreen")+
+    labs(y = "Inflation Rate", x = "Year") +
+    ggtitle("Inflation Rate by Year") +
+    theme(plot.title = element_text(hjust = 0.5)) +
+    theme(legend.position = "none") +
+    xlim(2000,2022)+
+    geom_text(size = 5, aes(label = "US"), color = "red", x = 2021.7, y = 1.594781) +
+    geom_text(size = 5, aes(label = "B"), color = "hotpink", x = 2021.7, y = 8.301660) +
+    geom_text(size = 5, aes(label = "G"), color = "black", x = 2021.5, y = 3.9666667) +
+    geom_text(size = 5, aes(label = "SA"), color = "darkgreen", x = 2021.9, y = 5.1116722) +
+    geom_text(size = 5, aes(label = "C"), color = "orange", x = 2021.7, y = 0.4810151) +
+    geom_text(size = 5, aes(label = "R"), color = "navy", x = 2021.7, y = 6.694459) +
+    geom_text(size = 5, aes(label = "J"), color = "lightblue", x = 2021.7, y = -0.633352779) +
+    geom_text(size = 5, aes(label = "SK"), color = "limegreen", x = 2021.6, y = 2.69833333)
+
+
+```
+
+```{r reading in gdp}
+US_GDP <- read_csv("USA GDP.csv")
+Brazil_GDP <- read_csv("Brazil GDP.csv")
+Germany_GDP <- read_csv("Germany GDP.csv")
+South_Africa_GDP <- read_csv("South Africa GDP.csv")
+China_GDP <- read_csv("China GDP.csv")
+Russia_GDP <- read_csv("Russia GDP.csv")
+Japan_GDP <- read_csv("Japan GDP.csv")
+South_Korea_GDP <- read_csv("South Korea GDP.csv")
+```
+
+
+```{r joining gdp}
+GDPGraphData <- inner_join(US_GDP, Brazil_GDP, by = "DATE")
+GDPGraphData <- GDPGraphData %>% 
+    inner_join(Germany_GDP, by = "DATE") %>% 
+    inner_join(South_Africa_GDP, by = "DATE") %>% 
+    inner_join(China_GDP, by = "DATE") %>%
+    inner_join(Russia_GDP, by = "DATE") %>%
+    inner_join(Japan_GDP, by = "DATE") %>%
+    inner_join(South_Korea_GDP, by = "DATE")
+
+GDPGraphData$DATE <- format(as.Date(GDPGraphData$DATE, format="%d/%m/%Y"),"%Y")
+GDPGraphData$DATE <- as.numeric(GDPGraphData$DATE)
+    
+```
+
+```{r GDP graph}
+GDPGraphData %>%
+    filter(DATE > 2002) %>% 
+    ggplot(aes(x = DATE, group =1)) +
+    geom_line(aes(y = `USA GDP`),color = "red") +
+    geom_point(aes(y = `USA GDP`),color = "red")+
+    geom_line(aes(y = `Brazil GDP`), color = "hotpink")+
+    geom_point(aes(y = `Brazil GDP`), color = "hotpink") +
+    geom_line(aes(y = `Germany GDP`), color = "black")+
+    geom_point(aes(y = `Germany GDP`), color = "black")+
+    geom_line(aes(y = `South Africa GDP`), color = "darkgreen")+
+    geom_point(aes(y = `South Africa GDP`), color = "darkgreen")+
+    geom_line(aes(y = `China GDP`), color = "orange")+
+    geom_point(aes(y = `China GDP`), color = "orange")+
+    geom_line(aes(y = `Russia GDP`), color = "navy")+
+    geom_point(aes(y = `Russia GDP`), color = "navy")+
+    geom_line(aes(y = `Japan GDP`), color = "lightblue")+
+    geom_point(aes(y = `Japan GDP`), color = "lightblue")+
+    geom_line(aes(y = `South Korea GDP`), color = "limegreen")+
+    geom_point(aes(y = `South Korea GDP`), color = "limegreen")+
+    labs(y = "GDP per Capita in 2010 USD", x = "Year") +
+    ggtitle("GDP by Year") +
+    theme(plot.title = element_text(hjust = 0.5)) +
+    theme(legend.position = "none") +
+    theme(axis.text.x = element_text(angle = 90))+
+    xlim(2002, 2024)+
+    geom_text(size = 5, aes(label = "US"), color = "red", x = 2023, y = 61829.85) +
+    geom_text(size = 5, aes(label = "B"), color = "hotpink", x = 2023, y = 7221.731) +
+    geom_text(size = 5, aes(label = "G"), color = "black", x = 2023, y = 42726.49) +
+    geom_text(size = 5, aes(label = "SA"), color = "darkgreen", x = 2023, y = 3947.887) +
+    geom_text(size = 5, aes(label = "C"), color = "orange", x = 2023, y = 13223.15) +
+    geom_text(size = 5, aes(label = "R"), color = "navy", x = 2023, y = 10301.67) +
+    geom_text(size = 5, aes(label = "J"), color = "lightblue", x = 2023, y = 35507.58) +
+    geom_text(size = 5, aes(label = "SK"), color = "limegreen", x = 2023, y = 32730.65)
+
+
+```
+
+
+```{r gdp growth graph pandemic }
+GDPGraphData %>% 
+    filter(DATE > 2016) %>% 
+    ggplot(aes(x = DATE, group =1))+
+    geom_line(aes(y = `USA Year over Year Change (%)`),color = "red") +
+    geom_point(aes(y = `USA Year over Year Change (%)`),color = "red")+
+    geom_line(aes(y = `Brazil Year over Year Change (%)`), color = "hotpink")+
+    geom_point(aes(y = `Brazil Year over Year Change (%)`), color = "hotpink") +
+    geom_line(aes(y = `Germany Year over Year Change (%)`), color = "black")+
+    geom_point(aes(y = `Germany Year over Year Change (%)`), color = "black")+
+    geom_line(aes(y = `South Africa Year over Year Change (%)`), color = "darkgreen")+
+    geom_point(aes(y = `South Africa Year over Year Change (%)`), color = "darkgreen")+
+    geom_line(aes(y = `China Year over Year Change (%)`), color = "orange")+
+    geom_point(aes(y = `China Year over Year Change (%)`), color = "orange")+
+    geom_line(aes(y = `Russia Year over Year Change (%)`), color = "navy")+
+    geom_point(aes(y = `Russia Year over Year Change (%)`), color = "navy")+
+    geom_line(aes(y = `Japan Year over Year Change (%)`), color = "lightblue")+
+    geom_point(aes(y = `Japan Year over Year Change (%)`), color = "lightblue")+
+    geom_line(aes(y = `South Korea Year over Year Change (%)`), color = "limegreen")+
+    geom_point(aes(y = `South Korea Year over Year Change (%)`), color = "limegreen")+
+    labs(y = "GDP Growth Rate", x = "Year") +
+    ggtitle("GDP Growth Rate by Year") +
+    theme(plot.title = element_text(hjust = 0.5)) +
+    theme(legend.position = "none") +
+    theme(axis.text.x = element_text(angle = 90))+
+    xlim(2017, 2022.5)+
+    geom_text(size = 5, aes(label = "US"), check_overlap = TRUE, color = "red", x = 2022.4, y = 1.776971) +
+    geom_text(size = 5, aes(label = "B"), check_overlap = TRUE, color = "hotpink", x = 2022.2, y = 2.328702) +
+    geom_text(size = 5, aes(label = "G"), check_overlap = TRUE, color = "black", x = 2022.2, y = 0.5153801) +
+    geom_text(size = 5, aes(label = "SA"), check_overlap = TRUE, color = "darkgreen", x = 2022.4, y = 1.087663) +
+    geom_text(size = 5, aes(label = "C"), check_overlap = TRUE, color = "orange", x = 2022.2, y = 3.104297) +
+    geom_text(size = 5, aes(label = "R"), check_overlap = TRUE, color = "navy", x = 2022.2, y = -2.162414) +
+    geom_text(size = 5, aes(label = "J"), check_overlap = TRUE, color = "lightblue", x = 2022.2, y = 1.478039) +
+    geom_text(size = 5, aes(label = "SK"),check_overlap = TRUE, color = "limegreen", x = 2022.4, y = 2.792482)+
+    geom_abline(slope = 0, intercept = 0)
+
+
+
+```
+
+
+```{r gdp growth graph recession }
+GDPGraphData %>% 
+    filter(DATE > 2004 & DATE < 2017) %>% 
+    ggplot(aes(x = DATE, group =1))+
+    geom_line(aes(y = `USA Year over Year Change (%)`),color = "red") +
+    geom_point(aes(y = `USA Year over Year Change (%)`),color = "red")+
+    geom_line(aes(y = `Brazil Year over Year Change (%)`), color = "hotpink")+
+    geom_point(aes(y = `Brazil Year over Year Change (%)`), color = "hotpink") +
+    geom_line(aes(y = `Germany Year over Year Change (%)`), color = "black")+
+    geom_point(aes(y = `Germany Year over Year Change (%)`), color = "black")+
+    geom_line(aes(y = `South Africa Year over Year Change (%)`), color = "darkgreen")+
+    geom_point(aes(y = `South Africa Year over Year Change (%)`), color = "darkgreen")+
+    geom_line(aes(y = `China Year over Year Change (%)`), color = "orange")+
+    geom_point(aes(y = `China Year over Year Change (%)`), color = "orange")+
+    geom_line(aes(y = `Russia Year over Year Change (%)`), color = "navy")+
+    geom_point(aes(y = `Russia Year over Year Change (%)`), color = "navy")+
+    geom_line(aes(y = `Japan Year over Year Change (%)`), color = "lightblue")+
+    geom_point(aes(y = `Japan Year over Year Change (%)`), color = "lightblue")+
+    geom_line(aes(y = `South Korea Year over Year Change (%)`), color = "limegreen")+
+    geom_point(aes(y = `South Korea Year over Year Change (%)`), color = "limegreen")+
+    labs(y = "GDP Growth Rate", x = "Year") +
+    ggtitle("GDP Growth Rate by Year") +
+    theme(plot.title = element_text(hjust = 0.5)) +
+    theme(legend.position = "none") +
+    theme(axis.text.x = element_text(angle = 90))+
+    xlim(2004.5, 2016.5)+
+    geom_text(size = 5, aes(label = "US"), check_overlap = TRUE, color = "red", x = 2016.6, y = 1.1333754) +
+    geom_text(size = 5, aes(label = "B"), check_overlap = TRUE, color = "hotpink", x = 2016.5, y = -4.057423) +
+    geom_text(size = 5, aes(label = "G"), check_overlap = TRUE, color = "black", x = 2016.2, y = 1.608102) +
+    geom_text(size = 5, aes(label = "SA"), check_overlap = TRUE, color = "darkgreen", x = 2016.5, y = -0.7091712) +
+    geom_text(size = 5, aes(label = "C"), check_overlap = TRUE, color = "orange", x = 2016.5, y = 6.238215) +
+    geom_text(size = 5, aes(label = "R"), check_overlap = TRUE, color = "navy", x = 2016.5, y = 0.01024481) +
+    geom_text(size = 5, aes(label = "J"), check_overlap = TRUE, color = "lightblue", x = 2016.3, y = 0.7053628) +
+    geom_text(size = 5, aes(label = "SK"),check_overlap = TRUE, color = "limegreen", x = 2016.1, y = 3.139145)+
+    geom_abline(slope = 0, intercept = 0)
+
+
+```
+
+
+
+
+```{r reading in life expectancy}
+US_Life_Expectancy <- read_csv("USA Life Expectancy.csv")
+Brazil_Life_Expectancy <- read_csv("Brazil Life Expectancy.csv")
+Germany_Life_Expectancy <- read_csv("Germany Life Expectancy.csv")
+South_Africa_Life_Expectancy <- read_csv("South Africa Life Expectancy.csv")
+China_Life_Expectancy <- read_csv("China Life Expectancy.csv")
+Russia_Life_Expectancy <- read_csv("Russia Life Expectancy.csv")
+Japan_Life_Expectancy <- read_csv("Japan Life Expectancy.csv")
+South_Korea_Life_Expectancy <- read_csv("South Korea Life Expectancy.csv")
+
+
+```
+
+
+```{r joining life expectancy}
+LifeExpectancyGraphData <- inner_join(US_Life_Expectancy, Brazil_Life_Expectancy, by = "DATE")
+LifeExpectancyGraphData <- LifeExpectancyGraphData %>% 
+    inner_join(Germany_Life_Expectancy, by = "DATE") %>% 
+    inner_join(South_Africa_Life_Expectancy, by = "DATE") %>% 
+    inner_join(China_Life_Expectancy, by = "DATE") %>%
+    inner_join(Russia_Life_Expectancy, by = "DATE") %>%
+    inner_join(Japan_Life_Expectancy, by = "DATE") %>%
+    inner_join(South_Korea_Life_Expectancy, by = "DATE")
+
+LifeExpectancyGraphData$DATE <- format(as.Date(LifeExpectancyGraphData$DATE, format="%d/%m/%Y"),"%Y")
+LifeExpectancyGraphData$DATE <- as.numeric(LifeExpectancyGraphData$DATE)
+
+```
+
+```{r life expectancy graph}
+LifeExpectancyGraphData %>%
+    filter(DATE > 1961) %>% 
+    ggplot(aes(x = DATE, group =1)) +
+    geom_line(aes(y = `USA Life Expectancy`),color = "red") +
+    geom_point(aes(y = `USA Life Expectancy`),color = "red")+
+    geom_line(aes(y = `Brazil Life Expectancy`), color = "hotpink")+
+    geom_point(aes(y = `Brazil Life Expectancy`), color = "hotpink") +
+    geom_line(aes(y = `Germany Life Expectancy`), color = "black")+
+    geom_point(aes(y = `Germany Life Expectancy`), color = "black")+
+    geom_line(aes(y = `South Africa Life Expectancy`), color = "darkgreen")+
+    geom_point(aes(y = `South Africa Life Expectancy`), color = "darkgreen")+
+    geom_line(aes(y = `China Life Expectancy`), color = "orange")+
+    geom_point(aes(y = `China Life Expectancy`), color = "orange")+
+    geom_line(aes(y = `Russia Life Expectancy`), color = "navy")+
+    geom_point(aes(y = `Russia Life Expectancy`), color = "navy")+
+    geom_line(aes(y = `Japan Life Expectancy`), color = "lightblue")+
+    geom_point(aes(y = `Japan Life Expectancy`), color = "lightblue")+
+    geom_line(aes(y = `South Korea Life Expectancy`), color = "limegreen")+
+    geom_point(aes(y = `South Korea Life Expectancy`), color = "limegreen")+
+    labs(y = "Life Expectancy", x = "Year") +
+    ggtitle("Life Expectancy by Year") +
+    theme(plot.title = element_text(hjust = 0.5)) +
+    theme(legend.position = "none") +
+    theme(axis.text.x = element_text(angle = 90))+
+    xlim(1961, 2024)+
+    geom_text(size = 5, aes(label = "US"), color = "red", x = 2023, y = 76.32927) +
+    geom_text(size = 5, aes(label = "B"), color = "hotpink", x = 2023, y = 72.75) +
+    geom_text(size = 5, aes(label = "G"), color = "black", x = 2023, y = 80.90098) +
+    geom_text(size = 5, aes(label = "SA"), color = "darkgreen", x = 2023, y = 62.341) +
+    geom_text(size = 5, aes(label = "C"), color = "orange", x = 2023, y = 78.211) +
+    geom_text(size = 5, aes(label = "R"), color = "navy", x = 2023, y = 69.36122) +
+    geom_text(size = 5, aes(label = "J"), color = "lightblue", x = 2023, y = 85.44561) +
+    geom_text(size = 5, aes(label = "SK"), color = "limegreen", x = 2023, y = 83.52683)
+
+
+```
+
+```{r reading in unemployment}
+US_Unemployment <- read_excel("USA Unemployment.xlsx")
+Brazil_Unemployment <- read_excel("Brazil Unemployment.xlsx")
+Germany_Unemployment <- read_excel("Germany Unemployment.xlsx")
+South_Africa_Unemployment <- read_excel("South Africa Unemployment.xlsx")
+China_Unemployment <- read_excel("China Unemployment.xlsx")
+Russia_Unemployment <- read_excel("Russia Unemployment.xlsx")
+Japan_Unemployment <- read_excel("Japan Unemployment.xlsx")
+South_Korea_Unemployment <- read_excel("South Korea Unemployment.xlsx")
+```
+
+
+```{r joining unemployment}
+UnemploymentGraphData <- left_join(US_Unemployment, Brazil_Unemployment, by = "Year")
+UnemploymentGraphData <- UnemploymentGraphData %>% 
+    inner_join(Germany_Unemployment, by = "Year") %>% 
+    inner_join(South_Africa_Unemployment, by = "Year") %>% 
+    left_join(China_Unemployment, by = "Year") %>%
+    inner_join(Russia_Unemployment, by = "Year") %>%
+    inner_join(Japan_Unemployment, by = "Year") %>%
+    inner_join(South_Korea_Unemployment, by = "Year")
+
+UnemploymentGraphData$Year <- as.numeric(UnemploymentGraphData$Year)
+
+```
+
+```{r unemployment graph}
+UnemploymentGraphData %>%
+    ggplot(aes(x = Year, group =1)) +
+    geom_line(aes(y = `USA Unemployment`),color = "red") +
+    geom_point(aes(y = `USA Unemployment`),color = "red")+
+    geom_line(aes(y = `Brazil Unemployment`), color = "hotpink")+
+    geom_point(aes(y = `Brazil Unemployment`), color = "hotpink") +
+    geom_line(aes(y = `Germany Unemployment`), color = "black")+
+    geom_point(aes(y = `Germany Unemployment`), color = "black")+
+    geom_line(aes(y = `South Africa Unemployment`), color = "darkgreen")+
+    geom_point(aes(y = `South Africa Unemployment`), color = "darkgreen")+
+    geom_line(aes(y = `China Unemployment`), color = "orange")+
+    geom_point(aes(y = `China Unemployment`), color = "orange")+
+    geom_line(aes(y = `Russia Unemployment`), color = "navy")+
+    geom_point(aes(y = `Russia Unemployment`), color = "navy")+
+    geom_line(aes(y = `Japan Unemployment`), color = "lightblue")+
+    geom_point(aes(y = `Japan Unemployment`), color = "lightblue")+
+    geom_line(aes(y = `South Korea Unemployment`), color = "limegreen")+
+    geom_point(aes(y = `South Korea Unemployment`), color = "limegreen")+
+    labs(y = "Unemployment Rate", x = "Year") +
+    ggtitle("Unemployment by Year") +
+    theme(plot.title = element_text(hjust = 0.5)) + 
+    theme(legend.position = "none") +
+    theme(axis.text.x = element_text(angle = 90))+
+    xlim(1997, 2024)+
+    geom_text(size = 5, aes(label = "US"), color = "red", x = 2023, y = 5.3525) +
+    geom_text(size = 5, aes(label = "B"), color = "hotpink", x = 2023, y = 13.50021) +
+    geom_text(size = 5, aes(label = "G"), color = "black", x = 2023, y = 3.575) +
+    geom_text(size = 5, aes(label = "SA"), color = "darkgreen", x = 2023, y = 28.78) +
+    geom_text(size = 5, aes(label = "C"), color = "orange", x = 2023, y = 5.11) +
+    geom_text(size = 5, aes(label = "R"), color = "navy", x = 2023, y = 4.825) +
+    geom_text(size = 5, aes(label = "J"), color = "lightblue", x = 2023, y = 2.816667) +
+    geom_text(size = 5, aes(label = "SK"), color = "limegreen", x = 2023, y = 3.648333)
+
+# Remove SA
+UnemploymentGraphData %>%
+    ggplot(aes(x = Year, group =1)) +
+    geom_line(aes(y = `USA Unemployment`),color = "red") +
+    geom_point(aes(y = `USA Unemployment`),color = "red")+
+    geom_line(aes(y = `Brazil Unemployment`), color = "hotpink")+
+    geom_point(aes(y = `Brazil Unemployment`), color = "hotpink") +
+    geom_line(aes(y = `Germany Unemployment`), color = "black")+
+    geom_point(aes(y = `Germany Unemployment`), color = "black")+
+    #geom_line(aes(y = `South Africa Unemployment`), color = "darkgreen")+
+    #geom_point(aes(y = `South Africa Unemployment`), color = "darkgreen")+
+    geom_line(aes(y = `China Unemployment`), color = "orange")+
+    geom_point(aes(y = `China Unemployment`), color = "orange")+
+    geom_line(aes(y = `Russia Unemployment`), color = "navy")+
+    geom_point(aes(y = `Russia Unemployment`), color = "navy")+
+    geom_line(aes(y = `Japan Unemployment`), color = "lightblue")+
+    geom_point(aes(y = `Japan Unemployment`), color = "lightblue")+
+    geom_line(aes(y = `South Korea Unemployment`), color = "limegreen")+
+    geom_point(aes(y = `South Korea Unemployment`), color = "limegreen")+
+    labs(y = "Unemployment Rate", x = "Year") +
+    ggtitle("Unemployment by Year, Excluding South Africa") +
+    theme(plot.title = element_text(hjust = 0.5)) + 
+    theme(legend.position = "none") +
+    theme(axis.text.x = element_text(angle = 90))+
+    xlim(1997, 2024)+
+    geom_text(size = 5, aes(label = "US"), color = "red", x = 2021.7, y = 6.0525) +
+    geom_text(size = 5, aes(label = "B"), color = "hotpink", x = 2023, y = 13.50021) +
+    geom_text(size = 5, aes(label = "G"), color = "black", x = 2021.7, y = 3.375) +
+    #geom_text(size = 5, aes(label = "SA"), color = "darkgreen", x = 2023, y = 28.78) +
+    geom_text(size = 5, aes(label = "C"), color = "orange", x = 2021.7, y = 5.11) +
+    geom_text(size = 5, aes(label = "R"), color = "navy", x = 2022.5, y = 4.825) +
+    geom_text(size = 5, aes(label = "J"), color = "lightblue", x = 2021.5, y = 2.575) +
+    geom_text(size = 5, aes(label = "SK"), color = "limegreen", x = 2022, y = 4.248333)
+
+```
+
+
+```{r gini}
+Countries <- c("US", "B", "G", "SA", "C", "R", "J", "SK")
+gini <- c(0.398, 0.529, 0.317, 0.63, 0.371, 0.36, 0.329, 0.314)
+EDpercap <- c(4.2, 4.4, 3.4, 5.0, 1.4, 11.3, 2.1, 1.6) 
+GiniData <- bind_cols(Countries, gini, EDpercap)
+
+GiniData %>% 
+    ggplot(aes(x = gini, y = EDpercap))+
+    geom_point()+
+    geom_smooth(method = 'lm', se = FALSE)+
+    xlab("Gini Coefficient") +
+    ylab("Excess Deaths per 1,000 Population")+
+    ggtitle("Excess Deaths vs. Gini Coefficient")
+
+cor(gini, EDpercap)
+lm(EDpercap ~ gini)
+
+CountriesNoR <- c("US", "B", "G", "SA", "C", "J", "SK")
+giniNoR <- c(0.398, 0.529, 0.317, 0.63, 0.371, 0.329, 0.314)
+EDpercapNoR <- c(4.2, 4.4, 3.4, 5.0, 1.4, 2.1, 1.6) 
+GiniDataNoR <- bind_cols(CountriesNoR, giniNoR, EDpercapNoR) 
+
+GiniDataNoR %>% 
+    ggplot(aes(x = giniNoR, y = EDpercapNoR))+
+    geom_point()+
+    geom_smooth(method = 'lm', se = FALSE)+
+    xlab("Gini Coefficient") +
+    ylab("Excess Deaths per 1,000 Population")+
+    ggtitle("Excess Deaths vs. Gini Coefficient, Excluding Russia")
+
+cor(giniNoR, EDpercapNoR)
+lm(EDpercapNoR ~ giniNoR)    
+```
+
+
+
+
+```
