@@ -1,0 +1,1 @@
+This project showcases statistical skills, specifically use of multiple linear regression to create a model for ERA. Data on MLB pitchers was used to determine what additional statistics are most useful for predicting a pitcher's earned run average.
